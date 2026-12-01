@@ -8150,6 +8150,78 @@ message M2C_ActivityTreeTendResponse // IActorLocationResponse
 	ActivityV1Info ActivityV1Info = 8;
 }
 
+
+//ResponseType A2C_XiaoQiCheckLogin
+message C2A_XiaoQiCheckLogin // IRequest
+{
+	int32 RpcId = 90;
+
+	string tokenkey = 2;
+	string sign = 3; 
+}
+
+message A2C_XiaoQiCheckLogin // IResponse
+{
+	int32 RpcId = 90;
+	int32 Error = 91;
+	string Message = 92;
+
+	string longResule = 1;
+}
+
+//宠物突破
+//ResponseType M2C_PetTupoResponse
+message C2M_PetTupoRequest // IActorLocationRequest
+{    
+	int32 RpcId = 90;
+	int64 ActorId = 93;
+	int32 Position = 1;
+}
+
+message M2C_PetTupoResponse // IActorLocationResponse
+{    
+	int32 RpcId = 90;
+	int32 Error = 91;
+	string Message = 92;
+	repeated RolePetInfo RolePetInfos = 1;
+}
+
+//ResponseType M2C_AptoideCreateOrderResponse
+message C2M_AptoideCreateOrderRequest // IActorLocationRequest
+{
+    int32 RpcId = 90;
+    int64 ActorId = 93;
+    string ProductId = 1;
+}
+
+message M2C_AptoideCreateOrderResponse // IActorLocationResponse
+{
+    int32 RpcId = 90;
+    int32 Error = 91;
+    string Message = 92;
+    string OrderId = 1;
+    string AccountId = 2;
+}
+
+//ResponseType M2C_AptoideVerifyPurchaseResponse
+message C2M_AptoideVerifyPurchaseRequest // IActorLocationRequest
+{
+    int32 RpcId = 90;
+    int64 ActorId = 93;
+    string ProductId = 1;
+    string PurchaseToken = 2;
+    string OrderId = 3;
+}
+
+message M2C_AptoideVerifyPurchaseResponse // IActorLocationResponse
+{
+    int32 RpcId = 90;
+    int32 Error = 91;
+    string Message = 92;
+}
+
+
+
 ////////////////////////////////////////////////
 //#################一定要放在最后
 //ResponseType Center2C_BlackAccountResponse

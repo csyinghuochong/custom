@@ -113,6 +113,8 @@ message M2D_SaveUnit // IDBCacheActorRequest
     int64 UnitId = 1;
     repeated string EntityTypes = 2; 
     repeated bytes EntityBytes = 3;
+    // 默认 false 保留原异步回复行为；关键业务设为 true，等待落库完成后回复。
+    bool WaitForSave = 4;
 }
 
 message D2M_SaveUnit // IDBCacheActorResponse
