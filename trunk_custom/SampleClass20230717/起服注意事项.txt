@@ -36,6 +36,8 @@ http://127.0.0.1:30300/wjtapconsolen?idfa=asedfstUfe&consolen=100.0.0|1111|2222|
 string ebnphone = AESUtilsHelper.AesEncrypt("18319670288", "tcg452241");
 string phone =  AESUtilsHelper.AesDecrypt(ebnphone, "tcg452241");
 
+mail 5 钱0 1;200000@10010083;20@10000104;1 1 0
+
 //充值补偿   充值500+    内网 tcg452241换成空格  
 mail 0 0 10000156;1 2 500 tcg452241
 //等级补偿   等级10+
