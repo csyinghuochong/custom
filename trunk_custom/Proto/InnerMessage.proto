@@ -151,6 +151,7 @@ message A2Center_CheckAccount // IActorRequest
     string ThirdLogin = 4;
 	string DeviceID = 5;
 	string OAID = 6;
+	string HumeChannel = 7;
 }
 
 message Center2A_CheckAccount // IActorResponse
@@ -194,7 +195,6 @@ message A2Center_RegisterAccount // IActorRequest
     string Password = 2;
 	int32 LoginType = 3;
 	int32 age_type = 4;
-}
 }
 
 message Center2A_RegisterAccount // IActorResponse

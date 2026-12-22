@@ -647,6 +647,7 @@ message C2A_LoginAccount // IRequest
 	string DeviceID = 11;
 	string OAID = 12;
 	string DeviceName = 13;
+	string HumeChannel = 14; // 分包渠道号(HumeSDK读取)
 }
 
 message A2C_LoginAccount // IResponse
@@ -3770,6 +3771,7 @@ message RechargeInfo
 	int64 UserId = 3;
 	string OrderInfo = 4;
 	int32 RechargeType = 5;
+	string HumeChannel = 6;
 }
 
 message ShouJiChapterInfo
