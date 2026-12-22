@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace ET
@@ -155,6 +156,43 @@ namespace ET
             };
 
             GameObject.Find("Global").GetComponent<Init>().GetDeviceOAID();
+        }
+    };
+
+    /// <summary>
+    /// 读取分包渠道号（HumeSDK）。照 OAID 的委托回调模式：Mono 层读出渠道号后通过
+    /// OnGetHumeChannelHandler 回调热更层，存进 AccountInfoComponent。
+    /// GetHumeChannel 方法只在 TikTokGuanFu8 官服包（BigVersion>=28）的 Mono 层编译，老包没有该方法，
+    /// 因此必须先按 BigVersion 门槛判断、在引用新成员之前 return，老包就不会执行到对新方法的调用。
+    /// </summary>
+    public class TikTok_OnGetHumeChannel : AEventClass<EventType.GetHumeChannel>
+    {
+        protected override void Run(object numerice)
+        {
+            EventType.GetHumeChannel args = numerice as EventType.GetHumeChannel;
+
+            GameObject global = GameObject.Find("Global");
+            Init init = global == null ? null : global.GetComponent<Init>();
+            if (init == null)
+            {
+                Log.ILog.Debug($"TikTok_OnGetHumeChannel: Global/Init 不存在，跳过");
+                return;
+            }
+
+            // 老包（BigVersion<28）的 Mono 层没有 GetHumeChannel 方法，必须在引用它之前跳过。
+            // 与 UI 入口 FenXiang_TikTok 的显示门槛（>=28）保持一致。
+            if (init.BigVersion < 28)
+            {
+                Log.ILog.Debug($"TikTok_OnGetHumeChannel: BigVersion={init.BigVersion} < 28，跳过");
+                return;
+            }
+
+            init.OnGetHumeChannelHandler = channel =>
+            {
+                UI ui = UIHelper.GetUI(args.ZoneScene, UIType.UILogin);
+                ui?.GetComponent<UILoginComponent>()?.OnGetHumeChannel(channel);
+            };
+            init.GetHumeChannel();
         }
     };
 
