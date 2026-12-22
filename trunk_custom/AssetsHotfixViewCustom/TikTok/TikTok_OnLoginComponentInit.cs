@@ -301,23 +301,58 @@ namespace ET
         {
             EventType.TikTokShare args = a as EventType.TikTokShare;
 
+            // 注意：本处理器在热更层，热更 dll 会被所有渠道共用，不能用渠道编译宏（#if TikTokGuanFu8）分流，
+            // 否则老包加载热更 dll 时会因编译期引用了不存在的 SDK 代码而崩溃。统一用运行时平台判断。
+            int platform = GlobalHelp.GetPlatform();
+            if (platform != 8)
+            {
+                // 老抖音渠道（Platform=5）：保持原有 SDK 分享链路
+                string string_1 = string.Empty;
+                for (int i = 0; i < args.ShareMessage.Count; i++)
+                {
+                    if (i == args.ShareMessage.Count - 1)
+                    {
+                        string_1 = string_1 + $"{args.ShareMessage[i]}";
+                    }
+                    else
+                    {
+                        string_1 = string_1 + $"{args.ShareMessage[i]}&";
+                    }
+                }
+                string string_2 = string.Empty;
+                Log.ILog.Debug($"TikTokShare(老渠道 platform={platform}): {string_1} \n {string_2}");
+                GameObject.Find("Global").GetComponent<Init>().TikTokShareImage(string_1, string_2);
+                return;
+            }
+
+            // 官方包（Platform=8）：走 OSDK Share 模块，支持图片/视频/图文混排/好友。
+            // DouyinShareHelper 内部以反射调用 Mono 层桥接，老包没有桥接方法时会安全跳过，不会崩溃。
             GameObject.Find("Global").GetComponent<Init>().OnShareHandler = args.ShareHandler;
 
-            string string_1 = string.Empty;
-            for (int i = 0; i < args.ShareMessage.Count; i++)
+            string imageUrl = args.ShareMessage != null && args.ShareMessage.Count > 0 ? args.ShareMessage[0] : string.Empty;
+            string clickUrl = args.ShareMessage != null && args.ShareMessage.Count > 1 ? args.ShareMessage[1] : string.Empty;
+            Log.ILog.Debug($"TikTokShare(OSDK): mode={args.ShareMode}, image={imageUrl}, link={clickUrl}");
+
+            // ShareMode: 0=图片到发布页，1=图片到好友，2=视频到发布页
+            // mode=2 不传图片，否则会被判成图文混排；视频路径取 DouyinShareHelper.LocalVideoPath 配置
+            DouyinShareHelper.ShareContent content = new DouyinShareHelper.ShareContent
             {
-                if (i == args.ShareMessage.Count - 1)
+                Mode = args.ShareMode == 1 ? DouyinShareHelper.ShareMode.Friend : DouyinShareHelper.ShareMode.Publish,
+                Title = DouyinShareHelper.DefaultShareTitle,
+                Text = DouyinShareHelper.DefaultShareText,
+                ImageUrl = args.ShareMode == 2 ? string.Empty : imageUrl,
+                LocalVideoPath = string.Empty, // 走 DouyinShareHelper.LocalVideoPath 配置
+                HashTags = DouyinShareHelper.DefaultHashTags,
+                ShareToPublish = false,
+            };
+            DouyinShareHelper.Share(content, success =>
+            {
+                // 分享成功才走奖励发放流程；老链路抖音分享按 sharetype=8 发奖，这里保持一致
+                if (success)
                 {
-                    string_1 = string_1 + $"{args.ShareMessage[i]}";
+                    args.ShareHandler?.Invoke(8, true);
                 }
-                else
-                {
-                    string_1 = string_1 + $"{args.ShareMessage[i]}&";
-                }
-            }
-            string string_2 = string.Empty;
-            Log.ILog.Debug($"TikTokShare: {string_1} \n {string_2}");
-            GameObject.Find("Global").GetComponent<Init>().TikTokShareImage(string_1, string_2);
+            });
         }
     }
 
